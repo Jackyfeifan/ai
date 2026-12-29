@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HUAWEI Mate XT 2 · 展翼三折叠</title>
+  <meta name="description" content="基于 Three.js 与 Anime.js 构建的 HUAWEI Mate XT 2 非凡大师 3D 产品介绍。" />
+  <style>
+    :root {
+      --bg: #f3f2f8;
+      --ink: #171522;
+      --muted: #777486;
+      --line: rgba(28,24,48,.14);
+      --violet: #7854c7;
+      --violet-2: #60419f;
+      --cyan: #258bad;
+      --hot: #c8499e;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #f3f2f8; color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { overflow-x: hidden; }
+    button { font: inherit; }
+    .page { min-height: 100vh; position: relative; overflow: hidden; background: radial-gradient(ellipse at 70% 44%, rgba(173,150,229,.34), transparent 37%), radial-gradient(ellipse at 92% 62%, rgba(122,197,217,.2), transparent 30%), radial-gradient(circle at 12% 88%, rgba(173,184,225,.2), transparent 32%), linear-gradient(135deg, #f7f6fb 0%, #eeedf5 56%, #e5e8f1 100%); }
+    .grain { position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: .075; mix-blend-mode: screen; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E"); }
+    .nav { height: 78px; padding: 0 5vw; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 4; border-bottom: 1px solid rgba(28,24,48,.1); }
+    .brand { letter-spacing: .25em; font-size: 12px; color: #211d2c; font-weight: 700; }
+    .brand span { color: var(--violet-2); }
+    .nav-meta { display: flex; align-items: center; gap: 18px; color: var(--muted); font-size: 11px; letter-spacing: .15em; text-transform: uppercase; }
+    .nav-dot { width: 7px; height: 7px; border-radius: 999px; background: #9df8cb; box-shadow: 0 0 16px #9df8cb; }
+    .hero { min-height: calc(100vh - 78px); padding: 4vh 5vw 5vh; display: grid; grid-template-columns: minmax(310px, .84fr) minmax(480px, 1.36fr); gap: 2vw; position: relative; z-index: 1; }
+    .copy { align-self: center; max-width: 570px; padding-bottom: 4vh; }
+    .eyebrow { display: flex; align-items: center; gap: 12px; color: var(--violet-2); letter-spacing: .22em; font-size: 11px; text-transform: uppercase; }
+    .eyebrow::before { content: ""; display: block; width: 32px; height: 1px; background: var(--violet); box-shadow: 0 0 14px var(--violet); }
+    h1 { margin: 22px 0 14px; font-size: clamp(52px, 7vw, 104px); line-height: .88; letter-spacing: -.075em; font-weight: 750; }
+    h1 em { font-style: normal; color: var(--violet-2); text-shadow: 0 0 34px rgba(162,124,255,.33); }
+    .lede { max-width: 430px; margin: 0; color: #595667; font-size: clamp(15px, 1.5vw, 18px); line-height: 1.75; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .btn { border: 1px solid rgba(36,30,55,.2); border-radius: 999px; color: var(--ink); background: rgba(255,255,255,.58); padding: 13px 18px; cursor: pointer; transition: transform .25s ease, border-color .25s ease, background .25s ease; }
+    .btn:hover { transform: translateY(-2px); border-color: rgba(215,198,255,.7); background: rgba(162,124,255,.14); }
+    .btn.primary { border-color: var(--violet); background: linear-gradient(120deg, rgba(162,124,255,.9), rgba(113,74,200,.72)); box-shadow: 0 8px 35px rgba(113,74,200,.22); }
+    .btn.small { padding: 9px 13px; font-size: 12px; }
+    .statline { display: flex; gap: 28px; margin-top: 50px; }
+    .stat { min-width: 100px; }
+    .stat strong { display: block; font-size: 24px; letter-spacing: -.04em; font-weight: 650; }
+    .stat span { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .showcase { min-height: 670px; position: relative; display: flex; align-items: center; justify-content: center; }
+    .scene-wrap { position: absolute; inset: 0; min-height: 670px; isolation: isolate; }
+    #scene { width: 100%; height: 100%; display: block; position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity .5s ease; }
+    .scene-wrap.webgl-ready #scene { opacity: 1; }
+    .scene-wrap.webgl-ready .fallback-device { opacity: 0; pointer-events: none; }
+    .scene-wrap.webgl-ready #scene { cursor: pointer; }
+    .scene-wrap:not(.webgl-ready) #scene { pointer-events: none; }
+    .fallback-device { position: absolute; z-index: 1; width: min(49vw, 480px); height: min(37vw, 360px); min-width: 310px; min-height: 245px; left: 50%; top: 49%; transform: translate(-50%, -50%) rotate(-8deg); perspective: 1100px; transition: opacity .5s ease; filter: drop-shadow(0 30px 38px rgba(0,0,0,.42)) drop-shadow(0 0 24px rgba(151,105,255,.24)); }
+    .fallback-device::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -12%; height: 24%; background: radial-gradient(ellipse, rgba(153,109,255,.38), transparent 70%); filter: blur(18px); }
+    .fallback-screen { position: absolute; top: 0; bottom: 0; width: 32%; border: 1px solid rgba(222,205,255,.75); border-radius: 24px; overflow: hidden; background: linear-gradient(140deg, #30204d, #121628 72%); box-shadow: inset 0 0 0 5px rgba(226,211,255,.14), inset 0 0 42px rgba(139,84,255,.34), 0 0 26px rgba(153,109,255,.24); }
+    .fallback-screen::before { content: ""; position: absolute; inset: 9% 8%; border-radius: 15px; background: radial-gradient(ellipse at 55% 48%, rgba(192,151,255,.9), transparent 34%), radial-gradient(ellipse at 25% 75%, rgba(69,208,255,.72), transparent 32%), linear-gradient(145deg, transparent 20%, rgba(255,255,255,.2) 45%, transparent 64%); }
+    .fallback-screen::after { content: "XT 2"; position: absolute; top: 12%; left: 12%; font-size: 11px; color: rgba(255,255,255,.75); letter-spacing: .22em; }
+    .fallback-screen.one { left: 2%; transform-origin: right center; transform: rotateY(48deg); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+    .fallback-screen.two { left: 34%; transform: translateZ(12px); border-color: rgba(231,221,255,.96); box-shadow: inset 0 0 0 5px rgba(201,180,255,.08), inset 0 0 55px rgba(139,84,255,.28), 0 0 36px rgba(153,109,255,.22); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+    .fallback-screen.three { right: 2%; transform-origin: left center; transform: rotateY(-48deg); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+    .fallback-device.is-closed .fallback-screen.one { transform: translateX(106%) translateZ(8px) rotateY(-180deg); }
+    .fallback-device.is-closed .fallback-screen.three { transform: translateX(-106%) translateZ(-8px) rotateY(180deg); }
+    .fallback-device.is-closed .fallback-screen.two { transform: translateZ(12px); }
+    .fallback-device.is-closed .fallback-hinge { opacity: .25; }
+    .fallback-hinge { transition: opacity .6s ease; }
+    .fallback-hinge { position: absolute; z-index: 2; top: 6%; bottom: 6%; width: 3px; border-radius: 99px; background: linear-gradient(transparent, #dccaff, #8c63ee, #dccaff, transparent); box-shadow: 0 0 14px rgba(188,143,255,.9); }
+    .fallback-hinge.left { left: 33%; } .fallback-hinge.right { left: 66%; }
+    .fallback-mark { position: absolute; z-index: 3; left: 38%; top: 8%; width: 58px; height: 58px; opacity: 0; transition: opacity .6s ease; border: 3px solid #b89a65; border-radius: 24%; clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%); background: radial-gradient(circle at 28% 30%, #6484a5 0 5%, #101622 8% 13%, #313848 15% 18%, transparent 20%), radial-gradient(circle at 70% 30%, #526b89 0 5%, #101622 8% 13%, #303644 15% 18%, transparent 20%), radial-gradient(circle at 28% 70%, #5a7090 0 5%, #101622 8% 13%, #303644 15% 18%, transparent 20%), radial-gradient(circle at 70% 70%, #101622 0 8%, #3c4554 11% 15%, transparent 17%), linear-gradient(145deg, #222630, #090c13); box-shadow: 0 0 14px rgba(143,106,255,.36); }
+    .fallback-device.is-closed .fallback-mark { opacity: 1; }
+    .fallback-mark::before { content: ""; position: absolute; left: 46%; top: 28%; width: 5px; height: 25px; border-radius: 99px; background: linear-gradient(#fff7dc, #cfb77d); transform: rotate(28deg); box-shadow: 0 0 5px rgba(255,245,205,.7); }
+    .fallback-mark::after { content: ""; position: absolute; left: 20%; bottom: 17%; width: 3px; height: 3px; border-radius: 50%; background: #05070b; }
+    .scene-label { position: absolute; left: 4%; bottom: 5%; display: flex; gap: 10px; align-items: center; color: rgba(35,30,49,.58); font-size: 11px; letter-spacing: .12em; }
+    .scene-label b { color: var(--violet-2); font-weight: 500; }
+    .orbit-hint { position: absolute; right: 3%; bottom: 5%; color: rgba(35,30,49,.48); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+    .panel { position: absolute; z-index: 3; top: 14%; right: 0; width: min(290px, 34%); padding: 18px; border: 1px solid rgba(70,58,102,.15); background: linear-gradient(150deg, rgba(255,255,255,.92), rgba(245,243,250,.8)); backdrop-filter: blur(16px); box-shadow: 0 20px 60px rgba(69,53,111,.16); }
+    .panel::before { content: ""; position: absolute; top: -1px; left: 18px; width: 45px; height: 2px; background: var(--violet); box-shadow: 0 0 18px var(--violet); }
+    .panel-title { color: var(--muted); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+    .panel h2 { margin: 7px 0 16px; font-size: 22px; letter-spacing: -.03em; }
+    .panel-copy { color: #625f6e; font-size: 13px; line-height: 1.65; margin: 0 0 16px; }
+    .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .spec { padding: 10px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.025); }
+    .spec b { display: block; color: var(--violet-2); font-size: 18px; letter-spacing: -.03em; }
+    .spec span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .chapter-nav { position: absolute; z-index: 4; left: 0; bottom: 5%; display: flex; flex-direction: column; gap: 8px; }
+    .chapter { display: flex; align-items: center; gap: 10px; border: 0; padding: 0; background: transparent; color: rgba(35,30,49,.48); cursor: pointer; font-size: 11px; letter-spacing: .12em; text-align: left; transition: color .25s ease; }
+    .chapter i { display: block; width: 22px; height: 1px; background: currentColor; transition: width .25s ease, background .25s ease; }
+    .chapter.active { color: var(--violet-2); }
+    .chapter.active i { width: 42px; background: var(--violet); box-shadow: 0 0 14px var(--violet); }
+    .chapter span { width: 110px; }
+    .scroll-note { position: absolute; left: 5vw; bottom: 2.2vh; color: rgba(35,30,49,.42); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; padding-top: 7vh; }
+      .copy { align-self: start; }
+      .showcase { min-height: 620px; }
+        .scene-wrap { min-height: 620px; }
+        .fallback-device { width: min(72vw, 480px); height: min(54vw, 360px); }
+        .panel { top: 4%; width: 250px; }
+      .chapter-nav { bottom: 3%; }
+      .statline { margin-top: 30px; }
+    }
+    @media (max-width: 620px) {
+      .nav { height: 64px; padding: 0 22px; }
+      .nav-meta { font-size: 9px; gap: 8px; }
+      .hero { padding: 46px 22px 28px; }
+      h1 { font-size: 58px; }
+      .lede { font-size: 14px; }
+      .showcase, .scene-wrap { min-height: 520px; }
+      .panel { top: 1%; right: 0; width: 208px; padding: 13px; }
+      .panel h2 { font-size: 17px; }
+      .panel-copy { font-size: 11px; }
+      .spec { padding: 7px; }
+      .spec b { font-size: 15px; }
+      .chapter-nav { left: 0; bottom: 1%; }
+      .chapter span { width: 84px; }
+      .scene-label, .orbit-hint { bottom: 11%; font-size: 9px; }
+      .statline { gap: 16px; }
+      .stat strong { font-size: 19px; }
+      .stat span { font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="grain"></div>
+    <nav class="nav">
+      <div class="brand">HUAWEI <span>ULTIMATE DESIGN</span></div>
+      <div class="nav-meta"><span class="nav-dot"></span><span>展翼三折叠 · 2026</span></div>
+    </nav>
+    <section class="hero">
+      <div class="copy">
+        <div class="eyebrow">THE FUTURE UNFOLDS</div>
+        <h1>展开<br /><em>非凡</em>视界</h1>
+        <p class="lede">HUAWEI Mate XT 2 非凡大师。以展翼三折叠，把一块 10.2 英寸的生产力屏幕收进掌心。</p>
+        <div class="cta-row">
+          <button class="btn primary" id="toggleFold">展开体验</button>
+          <button class="btn" id="autoDemo">自动演示</button>
+        </div>
+        <div class="statline">
+          <div class="stat"><strong id="screenStat">6.5″</strong><span id="screenLabel">完全折叠</span></div>
+          <div class="stat"><strong>3.5 mm</strong><span>展开厚度</span></div>
+          <div class="stat"><strong>18 EV</strong><span>动态范围</span></div>
+        </div>
+      </div>
+      <div class="showcase">
+        <div class="scene-wrap">
+          <div class="fallback-device is-closed" id="fallbackDevice" aria-hidden="true">
+            <div class="fallback-screen one"><div class="fallback-mark"></div></div><div class="fallback-screen two"></div><div class="fallback-screen three"></div>
+            <div class="fallback-hinge left"></div><div class="fallback-hinge right"></div>
+          </div>
+          <canvas id="scene" aria-label="Mate XT 2 三折叠手机 3D 模型"></canvas>
+        </div>
+        <div class="panel" id="infoPanel">
+          <div class="panel-title" id="panelKicker">01 / FORM</div>
+          <h2 id="panelTitle">展翼三折叠</h2>
+          <p class="panel-copy" id="panelCopy">左右副屏向内收拢，把主屏完整包裹进机身。打开，是一块 10.2 英寸 3K 大屏。</p>
+          <div class="spec-grid" id="specGrid">
+            <div class="spec"><b>10.2″</b><span>内屏尺寸</span></div>
+            <div class="spec"><b>3.5mm</b><span>展开厚度</span></div>
+            <div class="spec"><b>1–90Hz</b><span>内屏刷新率</span></div>
+            <div class="spec"><b>299g</b><span>含电池重量</span></div>
+          </div>
+        </div>
+        <div class="chapter-nav">
+          <button class="chapter active" data-chapter="0"><i></i><span>展翼结构</span></button>
+          <button class="chapter" data-chapter="1"><i></i><span>玄武防护</span></button>
+          <button class="chapter" data-chapter="2"><i></i><span>红枫影像</span></button>
+          <button class="chapter" data-chapter="3"><i></i><span>鸿蒙协同</span></button>
+        </div>
+        <div class="scene-label"><b>02 AXIS</b><span>双轴铰链实时演示</span></div>
+        <div class="orbit-hint">点按手机开合 · 拖拽旋转 · 滚轮缩放</div>
+      </div>
+    </section>
+    <div class="scroll-note">scroll to explore / 01—04</div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+  <script>
+    const canvas = document.querySelector('#scene');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xf0eef5, 0.018);
+
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    camera.position.set(5.7, 3.4, 8.8);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0xf0eef5, 0);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const orbit = { yaw: 0, pitch: 0, distance: 10.5, dragging: false, x: 0, y: 0 };
+    const orbitTarget = new THREE.Vector3(0, .25, 0);
+    function updateCamera() {
+      const yaw = -.28 + orbit.yaw;
+      const pitch = .34 + orbit.pitch;
+      camera.position.set(
+        orbitTarget.x + Math.sin(yaw) * Math.cos(pitch) * orbit.distance,
+        orbitTarget.y + Math.sin(pitch) * orbit.distance,
+        orbitTarget.z + Math.cos(yaw) * Math.cos(pitch) * orbit.distance
+      );
+      camera.lookAt(orbitTarget);
+    }
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let pointerStart = null;
+    let modelClickToggle;
+    canvas.addEventListener('pointerdown', event => {
+      pointerStart = { x: event.clientX, y: event.clientY, moved: false };
+      orbit.dragging = true; orbit.x = event.clientX; orbit.y = event.clientY;
+      canvas.setPointerCapture(event.pointerId); canvas.style.cursor = 'grabbing';
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (!orbit.dragging) return;
+      if (pointerStart && Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 7) pointerStart.moved = true;
+      orbit.yaw += (event.clientX - orbit.x) * .006;
+      orbit.pitch = THREE.MathUtils.clamp(orbit.pitch + (orbit.y - event.clientY) * .004, -.36, .34);
+      orbit.x = event.clientX; orbit.y = event.clientY; updateCamera();
+    });
+    function stopOrbit(event) {
+      orbit.dragging = false; canvas.style.cursor = 'grab';
+      if (event && canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    }
+    canvas.addEventListener('pointerup', event => {
+      const shouldToggle = pointerStart && !pointerStart.moved;
+      stopOrbit(event);
+      if (shouldToggle && modelClickToggle) {
+        const rect = canvas.getBoundingClientRect();
+        pointerNdc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNdc.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const targets = [center, leftCarrier, rightCarrier];
+        if (raycaster.intersectObjects(targets, true).length) modelClickToggle();
+      }
+      pointerStart = null;
+    });
+    canvas.addEventListener('pointercancel', event => { stopOrbit(event); pointerStart = null; });
+    canvas.addEventListener('wheel', event => {
+      event.preventDefault(); orbit.distance = THREE.MathUtils.clamp(orbit.distance + event.deltaY * .006, 6.2, 14); updateCamera();
+    }, { passive: false });
+    canvas.style.cursor = 'grab';
+    updateCamera();
+
+    const root = new THREE.Group();
+    root.rotation.set(-0.06, -0.28, 0.02);
+    scene.add(root);
+
+    const violet = new THREE.Color(0x9d7bff);
+    const cyan = new THREE.Color(0x67dfff);
+    const hot = new THREE.Color(0xff8fe1);
+    const darkBody = new THREE.MeshPhysicalMaterial({ color: 0x39334d, metalness: .72, roughness: .2, clearcoat: 1, clearcoatRoughness: .09 });
+    const edgeBody = new THREE.MeshPhysicalMaterial({ color: 0x73668f, metalness: .92, roughness: .16, clearcoat: .8 });
+    const screenMat = new THREE.MeshPhysicalMaterial({ color: 0x241a3c, metalness: .04, roughness: .14, emissive: 0x633ca8, emissiveIntensity: 1.25, clearcoat: 1, clearcoatRoughness: .04 });
+    const backMat = new THREE.MeshPhysicalMaterial({ color: 0x501d2c, metalness: .32, roughness: .48, clearcoat: .55, clearcoatRoughness: .32 });
+    const leatherMat = new THREE.MeshPhysicalMaterial({ color: 0x6d2939, metalness: .12, roughness: .72, clearcoat: .25, clearcoatRoughness: .48 });
+    const goldTrimMat = new THREE.MeshPhysicalMaterial({ color: 0xc7a467, metalness: .92, roughness: .2, clearcoat: .8 });
+    const cameraGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x0b101d, metalness: .42, roughness: .1, clearcoat: 1, clearcoatRoughness: .025, emissive: 0x09142a, emissiveIntensity: .55 });
+    const hingeMat = new THREE.MeshPhysicalMaterial({ color: 0xb9a6e2, metalness: .95, roughness: .15, emissive: 0x6847a5, emissiveIntensity: .95 });
+
+    const phoneW = 1.88, phoneH = 4.15, phoneD = .17, panelGap = .08;
+    const center = new THREE.Group();
+    const leftStack = new THREE.Group();
+    const rightStack = new THREE.Group();
+    const leftPivot = new THREE.Group();
+    const rightPivot = new THREE.Group();
+    leftPivot.position.x = -(phoneW + panelGap) / 2;
+    rightPivot.position.x = (phoneW + panelGap) / 2;
+    leftStack.add(leftPivot);
+    rightStack.add(rightPivot);
+    root.add(center, leftStack, rightStack);
+
+    function roundedBox(w, h, d, material, radius = .14) {
+      const shape = new THREE.Shape();
+      const x = -w / 2, y = -h / 2;
+      shape.moveTo(x + radius, y); shape.lineTo(x + w - radius, y); shape.quadraticCurveTo(x + w, y, x + w, y + radius);
+      shape.lineTo(x + w, y + h - radius); shape.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      shape.lineTo(x + radius, y + h); shape.quadraticCurveTo(x, y + h, x, y + h - radius);
+      shape.lineTo(x, y + radius); shape.quadraticCurveTo(x, y, x + radius, y);
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: true, bevelSegments: 3, bevelSize: .035, bevelThickness: .035 });
+      geo.center();
+      return new THREE.Mesh(geo, material);
+    }
+
+    function addPanel(group, side = 'center') {
+      const body = roundedBox(phoneW, phoneH, phoneD, darkBody);
+      body.castShadow = true; body.receiveShadow = true;
+      group.add(body);
+      const glass = roundedBox(phoneW - .14, phoneH - .14, .022, screenMat, .11);
+      glass.position.z = phoneD / 2 + .025;
+      group.add(glass);
+      const border = roundedBox(phoneW - .04, phoneH - .04, .018, edgeBody, .15);
+      border.position.z = -phoneD / 2 - .01;
+      group.add(border);
+      const inner = roundedBox(phoneW - .23, phoneH - .23, .012, screenMat, .09);
+      inner.position.z = phoneD / 2 + .043;
+      group.add(inner);
+
+      const back = roundedBox(phoneW - .07, phoneH - .07, .025, side === 'center' ? backMat : leatherMat, .13);
+      back.position.z = -phoneD / 2 - .035;
+      group.add(back);
+      const backInset = roundedBox(phoneW - .18, phoneH - .18, .008, side === 'center' ? backMat : leatherMat, .1);
+      backInset.position.z = -phoneD / 2 - .052;
+      group.add(backInset);
+
+      const wavePoints = [];
+      for (let i = 0; i <= 34; i++) {
+        const x = -phoneW * .43 + i * phoneW * .86 / 34;
+        const y = -.15 + Math.sin(i * .35 + (side === 'left' ? .8 : side === 'right' ? 2.2 : 0)) * .13 + Math.sin(i * .81) * .035;
+        wavePoints.push(new THREE.Vector3(x, y, 0));
+      }
+      const waveGeo = new THREE.BufferGeometry().setFromPoints(wavePoints);
+      const wave = new THREE.Line(waveGeo, new THREE.LineBasicMaterial({ color: side === 'center' ? 0xd4b78c : 0xb48b76, transparent: true, opacity: .34 }));
+      wave.position.z = -phoneD / 2 - .058;
+      group.add(wave);
+
+      const backBadge = roundedBox(.5, .12, .008, goldTrimMat, .04);
+      backBadge.position.set(0, -1.77, -phoneD / 2 - .058);
+      group.add(backBadge);
+      addScreenUI(group, side);
+      return group;
+    }
+
+    function addScreenUI(group, side) {
+      const ui = new THREE.Group();
+      ui.position.z = phoneD / 2 + .052;
+      const lineMat = new THREE.LineBasicMaterial({ color: side === 'center' ? 0xd8c7ff : 0x7ddcff, transparent: true, opacity: .48 });
+      const glowMat = new THREE.MeshBasicMaterial({ color: side === 'center' ? 0x6e46db : 0x1f9dcc, transparent: true, opacity: .15 });
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(phoneW - .34, phoneH - .34), glowMat);
+      plane.position.z = -.002;
+      ui.add(plane);
+      for (let i = 0; i < 5; i++) {
+        const y = phoneH / 2 - .48 - i * .52;
+        const x = -.42 + (i % 2) * .28;
+        const geom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, 0), new THREE.Vector3(.62, y, 0)]);
+        const line = new THREE.Line(geom, lineMat); ui.add(line);
+      }
+      const ring = new THREE.Mesh(new THREE.RingGeometry(.28, .3, 48), new THREE.MeshBasicMaterial({ color: side === 'center' ? 0xd9c7ff : 0x7ddcff, transparent: true, opacity: .58 }));
+      ring.position.set(.48, -1.18, .004); ui.add(ring);
+      const dot = new THREE.Mesh(new THREE.CircleGeometry(.035, 16), new THREE.MeshBasicMaterial({ color: hot }));
+      dot.position.set(-.48, 1.62, .007); ui.add(dot);
+      group.add(ui);
+      group.userData.ui = ui;
+    }
+
+    addPanel(center, 'center');
+    const leftCarrier = new THREE.Group();
+    const rightCarrier = new THREE.Group();
+    leftPivot.add(leftCarrier); rightPivot.add(rightCarrier);
+    const leftPanel = addPanel(leftCarrier, 'side');
+    addPanel(rightCarrier, 'side');
+    leftCarrier.position.x = -phoneW / 2 - panelGap / 2;
+    rightCarrier.position.x = phoneW / 2 + panelGap / 2;
+
+    function addHinge(x) {
+      const hinge = new THREE.Mesh(new THREE.CapsuleGeometry(.085, phoneH - .28, 8, 18), hingeMat);
+      hinge.position.x = x; hinge.position.z = .01; hinge.rotation.z = 0;
+      root.add(hinge);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(.13, .018, 8, 32), new THREE.MeshBasicMaterial({ color: violet, transparent: true, opacity: .82 }));
+      ring.rotation.y = Math.PI / 2; ring.position.set(x, 1.45, .12); root.add(ring);
+    }
+    addHinge(-(phoneW + panelGap) / 2);
+    addHinge((phoneW + panelGap) / 2);
+
+    const cameraCluster = new THREE.Group();
+    const lensRings = [];
+    cameraCluster.position.set(-.3, 1.36, -phoneD / 2 - .055);
+    leftPanel.add(cameraCluster);
+    const cameraAssembly = new THREE.Group();
+    cameraAssembly.rotation.y = Math.PI;
+    cameraCluster.add(cameraAssembly);
+    function octagonGeometry(radius, depth, bevel = .025) {
+      const shape = new THREE.Shape();
+      for (let i = 0; i < 8; i++) {
+        const angle = Math.PI / 8 + i * Math.PI / 4;
+        const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius;
+        if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+      }
+      shape.closePath();
+      const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSegments: 3, bevelSize: bevel, bevelThickness: bevel });
+      geometry.center();
+      return geometry;
+    }
+    const cameraFrame = new THREE.Mesh(octagonGeometry(.59, .13, .035), goldTrimMat);
+    cameraFrame.position.z = .035; cameraAssembly.add(cameraFrame);
+    const cameraGlass = new THREE.Mesh(octagonGeometry(.515, .025, .015), cameraGlassMat);
+    cameraGlass.position.z = .105; cameraAssembly.add(cameraGlass);
+    const cameraPositions = [[-.19, .17, .105], [.19, .17, .105], [-.19, -.18, .09]];
+    cameraPositions.forEach((p, i) => {
+      const lensGold = new THREE.Mesh(new THREE.TorusGeometry(p[2], .018, 10, 40), goldTrimMat);
+      lensGold.position.set(p[0], p[1], .12); lensGold.scale.set(1, 1, .52); cameraAssembly.add(lensGold);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(p[2] * .82, 40), new THREE.MeshPhysicalMaterial({ color: 0x07101e, metalness: .5, roughness: .08, clearcoat: 1, emissive: i === 1 ? 0x164b68 : 0x1b1743, emissiveIntensity: .8 }));
+      lens.position.set(p[0], p[1], .14); cameraAssembly.add(lens);
+      const lensReflection = new THREE.Mesh(new THREE.CircleGeometry(p[2] * .3, 24), new THREE.MeshBasicMaterial({ color: i === 1 ? 0x87e5ff : 0xbaa2ff, transparent: true, opacity: .62 }));
+      lensReflection.position.set(p[0] - .02, p[1] + .02, .144); cameraAssembly.add(lensReflection);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(p[2] * .7, .01, 8, 32), new THREE.MeshBasicMaterial({ color: i === 1 ? cyan : violet, transparent: true, opacity: .58 }));
+      ring.position.set(p[0], p[1], .147); cameraAssembly.add(ring); lensRings.push(ring);
+    });
+    const periscopeFrame = roundedBox(.18, .2, .035, goldTrimMat, .035);
+    periscopeFrame.position.set(.19, -.18, .115); cameraAssembly.add(periscopeFrame);
+    const periscopeGlass = roundedBox(.125, .14, .012, cameraGlassMat, .025);
+    periscopeGlass.position.set(.19, -.18, .14); cameraAssembly.add(periscopeGlass);
+    const flash = new THREE.Mesh(new THREE.CapsuleGeometry(.035, .16, 4, 12), new THREE.MeshBasicMaterial({ color: 0xfff0c9 }));
+    flash.position.set(0, -.005, .145); cameraAssembly.add(flash);
+    const sensor = new THREE.Mesh(new THREE.CircleGeometry(.022, 20), new THREE.MeshBasicMaterial({ color: 0x111725 }));
+    sensor.position.set(-.32, -.29, .13); cameraAssembly.add(sensor);
+
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(3.42, .012, 8, 128), new THREE.MeshBasicMaterial({ color: violet, transparent: true, opacity: .16 }));
+    halo.rotation.x = Math.PI * .48; halo.rotation.z = -.35; halo.position.y = .1; scene.add(halo);
+    const halo2 = halo.clone(); halo2.scale.set(.74, .74, .74); halo2.material = halo.material.clone(); halo2.material.color = cyan; halo2.material.opacity = .13; halo2.rotation.x = 1.1; halo2.rotation.y = .42; scene.add(halo2);
+
+    const particleGeo = new THREE.BufferGeometry();
+    const particleCount = 420;
+    const particles = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      const r = 3.2 + Math.random() * 4.5, a = Math.random() * Math.PI * 2;
+      particles[i * 3] = Math.cos(a) * r;
+      particles[i * 3 + 1] = (Math.random() - .5) * 5;
+      particles[i * 3 + 2] = Math.sin(a) * r - 1;
+    }
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(particles, 3));
+    const particleMat = new THREE.PointsMaterial({ color: 0xbba9ff, size: .018, transparent: true, opacity: .22, sizeAttenuation: true });
+    const points = new THREE.Points(particleGeo, particleMat); scene.add(points);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(4.4, 96), new THREE.MeshBasicMaterial({ color: 0xd7d2e2, transparent: true, opacity: .62 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = -2.35; scene.add(floor);
+    const grid = new THREE.GridHelper(10, 24, 0x9a83c4, 0xc9c5d2); grid.position.y = -2.34; grid.material.transparent = true; grid.material.opacity = .28; scene.add(grid);
+
+    scene.add(new THREE.AmbientLight(0xc7b8ff, 2.0));
+    const key = new THREE.DirectionalLight(0xffffff, 4.8); key.position.set(4, 6, 7); key.castShadow = true; scene.add(key);
+    const front = new THREE.DirectionalLight(0xe4d8ff, 3.2); front.position.set(-1, 2, 8); scene.add(front);
+    const rim = new THREE.PointLight(0x9c75ff, 17, 8); rim.position.set(-3, 1, 3); scene.add(rim);
+    const fill = new THREE.PointLight(0x67dfff, 10, 9); fill.position.set(3, -1, 1); scene.add(fill);
+
+    const fold = { value: 0 };
+    function applyFold() {
+      const closedAngle = Math.PI;
+      const easedFold = fold.value * fold.value * (3 - 2 * fold.value);
+      // Closing: right wing first, then camera wing. Opening reverses the same path.
+      const rightClose = Math.min(1, (1 - easedFold) * 2);
+      const leftClose = Math.max(0, (.5 - easedFold) * 2);
+      leftPivot.rotation.y = closedAngle * leftClose;
+      rightPivot.rotation.y = closedAngle * rightClose;
+      rightStack.position.z = -.23 * rightClose;
+      leftStack.position.z = .23 * leftClose;
+      center.rotation.y = Math.sin(easedFold * Math.PI) * .008;
+      const fallback = document.querySelector('#fallbackDevice');
+      if (fallback) fallback.classList.toggle('is-closed', fold.value < .035);
+    }
+    applyFold();
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize); resize();
+
+    const chapters = [
+      { kicker: '01 / FORM', title: '展翼三折叠', copy: '左右副屏沿双轴同步展开，三段屏幕从一部掌心设备舒展为 10.2 英寸 3K 大屏。', specs: [['10.2″','内屏尺寸'],['3.5mm','展开厚度'],['1–90Hz','内屏刷新率'],['299g','含电池重量']], hue: 0x9d7bff },
+      { kicker: '02 / SHIELD', title: '玄武防护', copy: '以三层透明防护光幕扫过机身，呈现复合叠层与铰链骨架。IP58 / IP59 防尘抗水，为折叠结构多添一道安心。', specs: [['IP58','防尘抗水'],['IP59','高压喷水'],['30×','抗跌提升'],['200%','抗冲击提升']], hue: 0x67dfff },
+      { kicker: '03 / IMAGING', title: '第三代红枫影像', copy: '镜头逐层点亮，光圈随之呼吸。5000 万像素主摄与 F1.49–F4.0 连续可变光圈，收纳明暗丰富的现场光线。', specs: [['50MP','超高动态主摄'],['18EV','动态范围'],['F1.49–4.0','连续可变光圈'],['50MP','潜望长焦']], hue: 0xff8fe1 },
+      { kicker: '04 / FLOW', title: '鸿蒙协同', copy: '大屏化作三块并行画布：内容卡片依次落位，阅读、沟通与创作在同一个展开空间里自然衔接。', specs: [['HarmonyOS 7','系统'],['3 应用','同屏运行'],['16GB','运行内存'],['66W','有线快充']], hue: 0xa88eff }
+    ];
+
+    const shieldFx = new THREE.Group();
+    const shieldMaterials = [];
+    for (let i = 0; i < 3; i++) {
+      const mat = new THREE.MeshPhysicalMaterial({ color: i === 1 ? 0x8dddf1 : 0xa891e6, transparent: true, opacity: 0, roughness: .12, metalness: .12, transmission: .28, side: THREE.DoubleSide, depthWrite: false });
+      const shell = roundedBox(phoneW + .16 + i * .14, phoneH + .16 + i * .14, .012, mat, .18);
+      shell.position.z = .42 + i * .18; shieldFx.add(shell); shieldMaterials.push(mat);
+    }
+    root.add(shieldFx);
+    shieldFx.scale.setScalar(.96);
+
+    const flowFx = new THREE.Group();
+    const flowCards = [];
+    for (let i = 0; i < 3; i++) {
+      const group = new THREE.Group();
+      const cardMat = new THREE.MeshPhysicalMaterial({ color: [0x9a7be0, 0x6ab9d1, 0xd888bd][i], emissive: [0x392166, 0x124452, 0x52223f][i], emissiveIntensity: .42, roughness: .22, metalness: .08, transparent: true, opacity: .92, side: THREE.DoubleSide });
+      const card = new THREE.Mesh(new THREE.PlaneGeometry(.68, 1.45), cardMat);
+      card.position.z = .58; group.add(card);
+      const trim = new THREE.Mesh(new THREE.PlaneGeometry(.52, .025), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .76 }));
+      trim.position.set(-.02, .48, .6); group.add(trim);
+      const bar = new THREE.Mesh(new THREE.PlaneGeometry(.45, .018), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .42 }));
+      bar.position.set(-.05, .32, .6); group.add(bar);
+      group.position.set((i - 1) * .76, -.02, 0); group.rotation.y = (i - 1) * -.12;
+      flowFx.add(group); flowCards.push(group);
+    }
+    root.add(flowFx); flowFx.visible = false;
+
+    const scanMat = new THREE.MeshBasicMaterial({ color: 0xc9aaff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+    const scanBand = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .055), scanMat);
+    scanBand.position.set(0, 0, .34); root.add(scanBand);
+    const cameraFocus = { distance: orbit.distance, yaw: orbit.yaw, pitch: orbit.pitch };
+    let activeChapter = 0;
+
+    function moveCamera(distance, yaw = orbit.yaw, pitch = orbit.pitch, duration = 850) {
+      anime.remove(cameraFocus);
+      cameraFocus.distance = orbit.distance; cameraFocus.yaw = orbit.yaw; cameraFocus.pitch = orbit.pitch;
+      anime({ targets: cameraFocus, distance, yaw, pitch, duration, easing: 'easeInOutCubic', update: () => {
+        orbit.distance = cameraFocus.distance; orbit.yaw = cameraFocus.yaw; orbit.pitch = cameraFocus.pitch; updateCamera();
+      }});
+    }
+
+    function runChapterAnimation(index) {
+      activeChapter = index;
+      anime.remove(shieldMaterials); anime.remove(flowFx.scale); anime.remove(scanMat); anime.remove(cameraFocus);
+      shieldMaterials.forEach(mat => { mat.opacity = 0; });
+      flowFx.visible = false; flowFx.scale.setScalar(.84); scanMat.opacity = 0;
+      if (index === 0) {
+        moveCamera(10.5, 0, 0, 1000);
+        const detail = { glow: hingeMat.emissiveIntensity };
+        anime({ targets: detail, glow: [.45, 1.55], duration: 720, direction: 'alternate', easing: 'easeInOutSine', update: () => { hingeMat.emissiveIntensity = detail.glow; } });
+      } else if (index === 1) {
+        moveCamera(11.7, -.08, .02, 900);
+        shieldMaterials.forEach((mat, i) => anime({ targets: mat, opacity: [.02, .42 - i * .07], duration: 680, delay: i * 160, direction: 'alternate', easing: 'easeInOutSine' }));
+        anime({ targets: shieldFx.scale, x: [1, 1.055], y: [1, 1.04], z: [1, 1], duration: 1250, direction: 'alternate', easing: 'easeInOutSine' });
+      } else if (index === 2) {
+        moveCamera(8.5, .06, .015, 900);
+        lensRings.forEach((ring, i) => anime({ targets: ring.scale, x: [1, 1.65, 1], y: [1, 1.65, 1], z: [1, 1.65, 1], duration: 1050, delay: i * 180, easing: 'easeOutCubic' }));
+        anime({ targets: cameraCluster.rotation, z: [0, .42, -.2, 0], duration: 1250, easing: 'easeInOutSine' });
+        anime({ targets: scanMat, opacity: [.05, .82, .05], duration: 1250, easing: 'easeInOutSine' });
+        anime({ targets: scanBand.position, y: [-1.7, 1.7], duration: 1250, easing: 'easeInOutSine' });
+      } else {
+        moveCamera(10.1, 0, -.025, 900);
+        flowFx.visible = true;
+        flowCards.forEach((card, i) => {
+          card.position.y = -.05; card.rotation.z = (i - 1) * -.08;
+          anime({ targets: card.position, y: [i % 2 ? -.32 : .32, 0], duration: 650, delay: i * 160, easing: 'easeOutBack' });
+          anime({ targets: card.rotation, z: [(i - 1) * -.32, (i - 1) * -.12], duration: 800, delay: i * 130, easing: 'easeOutCubic' });
+        });
+        anime({ targets: flowFx.scale, x: [.88, 1], y: [.88, 1], z: [.88, 1], duration: 620, easing: 'easeOutBack' });
+      }
+    }
+
+    function updatePanel(index) {
+      const data = chapters[index];
+      document.querySelector('#panelKicker').textContent = data.kicker;
+      document.querySelector('#panelTitle').textContent = data.title;
+      document.querySelector('#panelCopy').textContent = data.copy;
+      document.querySelector('#specGrid').innerHTML = data.specs.map(s => `<div class="spec"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+      document.querySelectorAll('.chapter').forEach((el, i) => el.classList.toggle('active', i === index));
+      anime({ targets: '#infoPanel', translateY: [14, 0], opacity: [0.68, 1], duration: 560, easing: 'easeOutCubic' });
+      anime({ targets: '.spec', translateY: [12, 0], scale: [.96, 1], opacity: [0, 1], delay: anime.stagger(85), duration: 580, easing: 'easeOutCubic' });
+      rim.color.setHex(data.hue);
+      screenMat.emissive.setHex(data.hue); screenMat.emissiveIntensity = .92;
+      runChapterAnimation(index);
+    }
+
+    function animateFold(to, duration = 1500) {
+      anime.remove(fold);
+      const hingePulse = { glow: hingeMat.emissiveIntensity };
+      anime({ targets: fold, value: to, duration, easing: 'easeInOutQuart', update: applyFold });
+      anime({ targets: hingePulse, glow: [hingeMat.emissiveIntensity, 1.8, .8], duration, easing: 'easeInOutSine', update: () => { hingeMat.emissiveIntensity = hingePulse.glow; } });
+      const label = document.querySelector('#toggleFold');
+      const targetClosed = to < .035;
+      label.textContent = targetClosed ? '展开体验' : '完全折叠';
+      document.querySelector('#screenLabel').textContent = targetClosed ? '完全折叠' : '三屏展开';
+      const screenCount = { value: Number(document.querySelector('#screenStat').textContent.replace('″', '')) };
+      anime({ targets: screenCount, value: targetClosed ? 6.5 : 10.2, round: 10, duration: duration * .72, easing: 'easeOutExpo', update: () => { document.querySelector('#screenStat').textContent = `${screenCount.value.toFixed(1)}″`; } });
+    }
+
+    modelClickToggle = () => animateFold(fold.value < .08 ? 1 : 0);
+    document.querySelector('#fallbackDevice').addEventListener('click', () => {
+      if (modelClickToggle) modelClickToggle();
+    });
+    document.querySelector('#toggleFold').addEventListener('click', modelClickToggle);
+    let demoTimer;
+    let demoRunning = false;
+    document.querySelector('#autoDemo').addEventListener('click', () => {
+      clearInterval(demoTimer); clearTimeout(demoTimerEnd);
+      if (demoRunning) { demoRunning = false; document.querySelector('#autoDemo').textContent = '自动演示'; return; }
+      demoRunning = true;
+      const button = document.querySelector('#autoDemo'); button.textContent = '停止演示';
+      let step = 0;
+      const run = () => {
+        const chapter = step % chapters.length;
+        updatePanel(chapter);
+        animateFold(chapter === 0 || chapter === 3 ? 1 : chapter === 2 ? .72 : .86, 1800);
+        step++;
+      };
+      run(); demoTimer = setInterval(run, 3600);
+      demoTimerEnd = setTimeout(() => { clearInterval(demoTimer); demoRunning = false; button.textContent = '自动演示'; }, 14800);
+    });
+    let demoTimerEnd;
+    document.querySelectorAll('.chapter').forEach((button) => button.addEventListener('click', () => {
+      const index = Number(button.dataset.chapter); updatePanel(index);
+      if (index === 0 || index === 3) animateFold(1); else if (index === 2) animateFold(.72); else animateFold(.86);
+    }));
+
+    root.scale.setScalar(.84);
+    const introScreen = { value: 6.5 };
+    const introTimeline = anime.timeline({ easing: 'easeOutExpo' });
+    introTimeline
+      .add({ targets: '.eyebrow', opacity: [0, 1], translateX: [-18, 0], duration: 700 })
+      .add({ targets: 'h1', opacity: [0, 1], translateY: [26, 0], duration: 900 }, '-=420')
+      .add({ targets: '.lede', opacity: [0, 1], translateY: [18, 0], duration: 650 }, '-=500')
+      .add({ targets: '.cta-row', opacity: [0, 1], translateY: [14, 0], duration: 560 }, '-=360')
+      .add({ targets: '.statline', opacity: [0, 1], translateY: [14, 0], duration: 560 }, '-=400')
+      .add({ targets: '#infoPanel', opacity: [0, 1], translateX: [20, 0], duration: 700 }, '-=700')
+      .add({ targets: root.scale, x: [.84, 1], y: [.84, 1], z: [.84, 1], duration: 1300, easing: 'easeOutBack' }, '-=700')
+      .add({ targets: fold, value: [0, 1], duration: 3300, easing: 'easeInOutQuart', update: applyFold, begin: () => moveCamera(9.4, 0, .015, 3300) }, '-=900')
+      .add({ targets: introScreen, value: [6.5, 10.2], duration: 2500, easing: 'easeOutExpo', update: () => { document.querySelector('#screenStat').textContent = `${introScreen.value.toFixed(1)}″`; document.querySelector('#screenLabel').textContent = '三屏展开'; } }, '-=2500');
+
+    const clock = new THREE.Clock();
+    let firstFrame = true;
+    function tick() {
+      requestAnimationFrame(tick);
+      const t = clock.getElapsedTime();
+      halo.rotation.z += .0008; halo2.rotation.z -= .0012;
+      points.rotation.y = t * .012; points.rotation.x = Math.sin(t * .13) * .025;
+      root.position.y = Math.sin(t * .8) * .055;
+      root.rotation.z = Math.sin(t * .32) * .006;
+      if (activeChapter === 2) {
+        lensRings.forEach((ring, i) => { ring.rotation.z = Math.sin(t * 1.6 + i * 1.25) * .05; });
+      }
+      if (activeChapter === 3 && flowFx.visible) {
+        flowCards.forEach((card, i) => { card.position.y += Math.sin(t * 1.4 + i * 1.3) * .0008; });
+      }
+      renderer.render(scene, camera);
+      if (firstFrame) {
+        firstFrame = false;
+        canvas.parentElement.classList.add('webgl-ready');
+      }
+    }
+    tick();
+  </script>
+</body>
+</html>
